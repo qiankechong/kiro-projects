@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>调试坐标显示</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .valid { color: green; }
+        .invalid { color: red; }
+        .color-section { margin: 20px 0; padding: 10px; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <h1>调试坐标显示问题</h1>
+    <div id="results"></div>
+
+    <script>
+        function isInHexStar(q, r, s) {
+            // 中心六边形
+            if (Math.abs(q) <= 4 && Math.abs(r) <= 4 && Math.abs(s) <= 4) {
+                return true;
+            }
+            
+            // 6个三角形延伸
+            if (r <= -5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true; // 上方
+            if (r >= 5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true;  // 下方
+            if (q <= -5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true; // 左上
+            if (q >= 5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true;  // 右下
+            if (s <= -5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;  // 右上
+            if (s >= 5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;   // 左下
+            
+            return false;
+        }
+
+        const regions = {
+            purple: [   // 右上紫色正三角形 - 严格满足几何条件 (s <= -5)
+                [1, -5], [2, -5], [3, -5], [4, -5],      // s=-5边界的有效坐标
+                [1, -6], [2, -6], [3, -6],               // s=-5边界的有效坐标
+                [1, -7], [2, -7],                        // s=-5边界的有效坐标
+                [1, -8]                                   // s=-5边界的有效坐标
+            ],
+            orange: [   // 左下橙色正三角形 - 严格满足几何条件 (s >= 5)
+                [-1, 5], [-2, 5], [-3, 5], [-4, 5],      // s=5边界的有效坐标
+                [-1, 6], [-2, 6], [-3, 6],               // s=5边界的有效坐标
+                [-1, 7], [-2, 7],                        // s=5边界的有效坐标
+                [-1, 8]                                   // s=5边界的有效坐标
+            ]
+        };
+
+        let html = '';
+
+        for (const [color, coords] of Object.entries(regions)) {
+            html += `<div class="color-section"><h3>${color}方坐标验证：</h3>`;
+            
+            coords.forEach(([q, r], index) => {
+                const s = -q - r;
+                const isValid = isInHexStar(q, r, s);
+                const className = isValid ? 'valid' : 'invalid';
+                const status = isValid ? '✓' : '✗';
+                
+                html += `<p class="${className}">${index + 1}. [${q}, ${r}] s=${s} ${status}`;
+                
+                // 详细检查哪个条件满足
+                if (isValid) {
+                    if (Math.abs(q) <= 4 && Math.abs(r) <= 4 && Math.abs(s) <= 4) {
+                        html += ' (中心六边形)';
+                    } else if (r <= -5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) {
+                        html += ' (上方三角形)';
+                    } else if (r >= 5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) {
+                        html += ' (下方三角形)';
+                    } else if (q <= -5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) {
+                        html += ' (左上三角形)';
+                    } else if (q >= 5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) {
+                        html += ' (右下三角形)';
+                    } else if (s <= -5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) {
+                        html += ' (右上三角形)';
+                    } else if (s >= 5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) {
+                        html += ' (左下三角形)';
+                    }
+                } else {
+                    html += ' - 不满足任何条件';
+                }
+                html += '</p>';
+            });
+            
+            const validCount = coords.filter(([q, r]) => isInHexStar(q, r, -q - r)).length;
+            html += `<p><strong>有效坐标：${validCount}/${coords.length}</strong></p></div>`;
+        }
+
+        document.getElementById('results').innerHTML = html;
+    </script>
+</body>
+</html>

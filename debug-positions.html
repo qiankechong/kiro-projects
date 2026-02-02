@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>位置调试工具</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .info { margin: 5px 0; padding: 5px; border-radius: 3px; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e8; color: #2e7d32; }
+        .invalid-pos { background: #fff3e0; color: #f57c00; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>棋子位置详细调试</h1>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        // 重新设计的棋子区域 - 基于六角星的实际有效位置
+        const regions = {
+            red: [      // 上方红色正三角形 (r <= -5区域)
+                [0, -8],                                    // 顶点
+                [-1, -7], [1, -7],                          // 第2行
+                [-2, -6], [0, -6], [2, -6],                // 第3行
+                [-3, -5], [-1, -5], [1, -5], [3, -5]       // 第4行
+            ],
+            blue: [     // 下方蓝色正三角形 (r >= 5区域)
+                [-3, 8], [-1, 8], [1, 8], [3, 8],          // 第1行
+                [-2, 7], [0, 7], [2, 7],                   // 第2行
+                [-1, 6], [1, 6],                           // 第3行
+                [0, 5]                                      // 顶点
+            ],
+            green: [    // 左上绿色正三角形 (q <= -5区域)
+                [-8, 0],                                    // 顶点
+                [-7, -1], [-7, 1],                         // 第2行
+                [-6, -2], [-6, 0], [-6, 2],               // 第3行
+                [-5, -3], [-5, -1], [-5, 1], [-5, 3]      // 第4行
+            ],
+            yellow: [   // 右下黄色正三角形 (q >= 5区域)
+                [5, -3], [5, -1], [5, 1], [5, 3],         // 第1行
+                [6, -2], [6, 0], [6, 2],                  // 第2行
+                [7, -1], [7, 1],                          // 第3行
+                [8, 0]                                     // 顶点
+            ],
+            purple: [   // 右上紫色正三角形 (s <= -5区域，即q+r >= 5)
+                [4, 1], [5, 0], [6, -1], [7, -2],         // 第1行
+                [4, 2], [5, 1], [6, 0],                   // 第2行
+                [4, 3], [5, 2],                           // 第3行
+                [4, 4]                                     // 顶点
+            ],
+            orange: [   // 左下橙色正三角形 (s >= 5区域，即q+r <= -5)
+                [-4, -4],                                  // 顶点
+                [-5, -2], [-4, -3],                       // 第2行
+                [-6, 0], [-5, -1], [-4, -2],             // 第3行
+                [-7, 2], [-6, 1], [-5, 0], [-4, -1]      // 第4行
+            ]
+        };
+
+        function isInHexStar(q, r, s) {
+            // 中心六边形
+            if (Math.abs(q) <= 4 && Math.abs(r) <= 4 && Math.abs(s) <= 4) return true;
+            
+            // 6个三角形延伸
+            if (r <= -5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true; // 上方
+            if (r >= 5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true;  // 下方
+            if (q <= -5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true; // 左上
+            if (q >= 5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true;  // 右下
+            if (s <= -5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;  // 右上
+            if (s >= 5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;   // 左下
+            
+            return false;
+        }
+
+        const results = document.getElementById('results');
+        let html = '<h2>详细位置检查：</h2>';
+
+        for (const [color, positions] of Object.entries(regions)) {
+            html += `<h3>${color}方 (${positions.length}个棋子)：</h3>`;
+            
+            for (const [q, r] of positions) {
+                const s = -q - r;
+                const valid = isInHexStar(q, r, s);
+                const className = valid ? 'success' : 'error';
+                
+                html += `<div class="info ${className}">
+                    [${q}, ${r}] (s=${s}) ${valid ? '✓' : '✗ 无效位置'}
+                </div>`;
+            }
+        }
+
+        // 生成所有有效的六角星位置
+        html += '<h2>所有有效的六角星位置：</h2>';
+        const validPositions = [];
+        
+        for (let q = -8; q <= 8; q++) {
+            for (let r = -8; r <= 8; r++) {
+                const s = -q - r;
+                if (isInHexStar(q, r, s)) {
+                    validPositions.push([q, r]);
+                }
+            }
+        }
+        
+        html += `<div class="info success">总共 ${validPositions.length} 个有效位置</div>`;
+        
+        // 按区域分组显示有效位置
+        const regions_valid = {
+            '上方 (r <= -5)': validPositions.filter(([q, r]) => r <= -5),
+            '下方 (r >= 5)': validPositions.filter(([q, r]) => r >= 5),
+            '左上 (q <= -5)': validPositions.filter(([q, r]) => q <= -5),
+            '右下 (q >= 5)': validPositions.filter(([q, r]) => q >= 5),
+            '右上 (s <= -5)': validPositions.filter(([q, r]) => -q - r <= -5),
+            '左下 (s >= 5)': validPositions.filter(([q, r]) => -q - r >= 5),
+            '中心': validPositions.filter(([q, r]) => Math.abs(q) <= 4 && Math.abs(r) <= 4 && Math.abs(-q - r) <= 4)
+        };
+        
+        for (const [region, positions] of Object.entries(regions_valid)) {
+            html += `<h4>${region} (${positions.length}个位置)：</h4>`;
+            html += `<div class="info">${positions.map(([q, r]) => `[${q},${r}]`).join(', ')}</div>`;
+        }
+
+        results.innerHTML = html;
+    </script>
+</body>
+</html>

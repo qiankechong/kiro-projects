@@ -1,0 +1,358 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Microsoft YaHei', Arial, sans-serif;
+    background: linear-gradient(135deg, #8B4513 0%, #D2691E 50%, #CD853F 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    padding: 20px;
+}
+
+.game-container {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    padding: 40px; /* 增加内边距从20px到40px */
+    max-width: 1400px; /* 增加最大宽度从800px到1400px，比棋盘大约1.2倍 */
+    width: 100%;
+    min-height: 900px; /* 增加最小高度确保容器足够大 */
+}
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+h1 {
+    color: #333;
+    font-size: 2.5em;
+    margin-bottom: 15px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.game-info {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+}
+
+.player-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+#current-player {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #555;
+    padding: 8px 15px;
+    background: #f0f0f0;
+    border-radius: 20px;
+}
+
+#reset-btn {
+    padding: 10px 20px;
+    background: #ff6b6b;
+    color: white;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: all 0.3s ease;
+}
+
+#reset-btn:hover {
+    background: #ff5252;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+}
+
+main {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.board-container {
+    display: flex;
+    justify-content: center;
+}
+
+#game-board {
+    border: 4px solid #8B4513;
+    border-radius: 15px;
+    background: #F5DEB3;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.3));
+}
+
+/* 底部游戏规则区域 */
+.game-rules {
+    margin-top: 20px;
+    padding: 20px;
+    background: #f9f9f9;
+    border-radius: 10px;
+    border: 2px solid #e0e0e0;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.game-rules .instructions {
+    max-width: 100%;
+    text-align: center;
+}
+
+.game-rules .instructions h3 {
+    color: #333;
+    margin-bottom: 15px;
+    font-size: 1.3em;
+}
+
+.game-rules .instructions ul {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin: 0;
+    padding: 0;
+}
+
+.game-rules .instructions li {
+    background: white;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font-size: 0.9em;
+    line-height: 1.4;
+    border-left: 4px solid #667eea;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    flex: 1;
+    min-width: 200px;
+    max-width: 300px;
+    text-align: left;
+}
+
+/* 棋子样式 - 稳定版本，避免闪动 */
+.piece {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    transform-origin: center;
+}
+
+.piece:hover, .piece.piece-hover {
+    stroke-width: 3 !important;
+    filter: brightness(1.2) drop-shadow(0 0 8px rgba(255, 215, 0, 0.6)) !important;
+}
+
+.piece.selected {
+    stroke: #FFD700 !important;
+    stroke-width: 4 !important;
+    filter: drop-shadow(0 0 12px rgba(255, 215, 0, 1)) !important;
+}
+
+/* 可移动位置提示 - 稳定版本，无闪动 */
+.valid-move {
+    fill: rgba(76, 175, 80, 0.6);
+    stroke: #4caf50;
+    stroke-width: 3;
+    cursor: pointer;
+    opacity: 0.8;
+    pointer-events: all;
+    transition: opacity 0.1s ease;
+}
+
+.valid-move-preview {
+    fill: rgba(76, 175, 80, 0.3);
+    stroke: #4caf50;
+    stroke-width: 2;
+    cursor: pointer;
+    opacity: 0.6;
+    pointer-events: all;
+    transition: opacity 0.1s ease;
+}
+
+/* 移除所有可能导致闪动的动画 */
+.valid-move:hover {
+    fill: rgba(76, 175, 80, 0.8);
+    opacity: 1;
+    /* 移除stroke-width变化和transform */
+}
+
+.valid-move-preview:hover {
+    fill: rgba(76, 175, 80, 0.5);
+    opacity: 0.8;
+}
+
+/* 移除脉冲和淡入淡出动画 */
+/* @keyframes stablePulse 和 @keyframes stableFade 已删除 */
+
+/* 确保悬停区域稳定 */
+.piece-group {
+    pointer-events: all;
+}
+
+.piece-group:hover .piece {
+    stroke-width: 3 !important;
+    filter: brightness(1.2) drop-shadow(0 0 8px rgba(255, 215, 0, 0.6)) !important;
+}
+
+/* 棋盘点位 */
+.board-point {
+    fill: #666;
+    stroke: none;
+}
+
+.board-line {
+    stroke: #999;
+    stroke-width: 1;
+}
+
+/* 响应式设计 - 适配调整后的棋盘和容器 */
+@media (max-width: 1400px) {
+    .game-container {
+        padding: 30px;
+        margin: 15px;
+        max-width: 1300px;
+    }
+    
+    #game-board {
+        width: 100%;
+        height: auto;
+        max-width: 1100px;
+    }
+}
+
+@media (max-width: 1200px) {
+    .game-container {
+        padding: 20px;
+        margin: 10px;
+        max-width: 1100px;
+    }
+    
+    #game-board {
+        width: 100%;
+        height: auto;
+        max-width: 950px;
+    }
+}
+
+@media (max-width: 768px) {
+    .game-container {
+        padding: 10px;
+        margin: 5px;
+    }
+    
+    main {
+        margin-bottom: 20px;
+    }
+    
+    #game-board {
+        width: 100%;
+        height: auto;
+        max-width: 100vw;
+    }
+    
+    h1 {
+        font-size: 2em;
+    }
+    
+    .game-info {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .game-rules .instructions ul {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .game-rules .instructions li {
+        min-width: auto;
+        max-width: none;
+    }
+}
+#player-count, #game-mode {
+    padding: 8px 12px;
+    border: 2px solid #ddd;
+    border-radius: 20px;
+    background: white;
+    font-size: 1em;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin: 0 5px;
+}
+
+#player-count:hover, #game-mode:hover {
+    border-color: #667eea;
+}
+
+#player-count:focus, #game-mode:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+/* 中心六边形样式 */
+.center-hexagon {
+    transition: opacity 0.3s ease;
+}
+
+.center-hexagon:hover {
+    opacity: 0.8;
+}
+
+/* 棋盘点位样式 - 移除悬停效果避免闪动 */
+.board-point {
+    cursor: pointer;
+    /* 移除transition避免闪动 */
+}
+
+/* 移除悬停效果 */
+/* .board-point:hover 已删除 */
+
+/* 可移动位置提示 - 移除动画和悬停效果避免闪动 */
+.valid-move {
+    fill: rgba(76, 175, 80, 0.6);
+    stroke: #4caf50;
+    stroke-width: 3;
+    cursor: pointer;
+    opacity: 0.8;
+    pointer-events: all;
+    /* 移除动画 */
+}
+
+/* 移除脉冲动画 */
+/* @keyframes pulse 已删除 */
+
+/* 移除悬停效果避免闪动 */
+/* .valid-move:hover 已删除 */
+
+/* 三角形区域样式 */
+.triangle-region {
+    transition: opacity 0.3s ease;
+}
+
+.triangle-region:hover {
+    opacity: 0.9;
+}
+
+/* 棋盘线条 */
+.board-line {
+    stroke: #8B4513;
+    stroke-width: 1;
+    opacity: 0.6;
+}
+
+/* 标题样式调整 */
+h1 {
+    color: #8B4513;
+    text-shadow: 2px 2px 4px rgba(139, 69, 19, 0.3);
+}

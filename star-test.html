@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>六角星测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        #test-board {
+            border: 2px solid #333;
+            background: #f8f8f8;
+            display: block;
+            margin: 20px auto;
+        }
+        .info {
+            margin: 10px 0;
+            padding: 10px;
+            background: #e8e8e8;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>六角星棋盘测试</h1>
+        <div id="info" class="info"></div>
+        <svg id="test-board" width="900" height="600"></svg>
+        <div id="details" class="info"></div>
+    </div>
+
+    <script>
+        const svg = document.getElementById('test-board');
+        const info = document.getElementById('info');
+        const details = document.getElementById('details');
+        
+        // 生成六角星位置的函数
+        function generateHexStarPositions() {
+            const positions = [];
+            const maxRadius = 8;
+            
+            for (let q = -maxRadius; q <= maxRadius; q++) {
+                for (let r = -maxRadius; r <= maxRadius; r++) {
+                    const s = -q - r;
+                    
+                    if (isInHexStar(q, r, s)) {
+                        positions.push([q, r]);
+                    }
+                }
+            }
+            
+            return positions;
+        }
+        
+        // 检查是否在六角星内部
+        function isInHexStar(q, r, s) {
+            // 中心六边形
+            if (Math.abs(q) <= 4 && Math.abs(r) <= 4 && Math.abs(s) <= 4) {
+                return true;
+            }
+            
+            // 6个三角形延伸
+            if (r <= -5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true; // 上方
+            if (r >= 5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true;  // 下方
+            if (q <= -5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true; // 左上
+            if (q >= 5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true;  // 右下
+            if (s <= -5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;  // 右上
+            if (s >= 5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;   // 左下
+            
+            return false;
+        }
+        
+        // 坐标转换 - 旋转90度
+        function getScreenX(q, r) {
+            const centerX = 450;
+            const size = 15;
+            // 旋转90度：原来的Y坐标变成X坐标
+            return centerX + size * (Math.sqrt(3)/2 * q + Math.sqrt(3) * r);
+        }
+        
+        function getScreenY(q, r) {
+            const centerY = 300;
+            const size = 15;
+            // 旋转90度：原来的X坐标变成Y坐标（取负值）
+            return centerY - size * (3/2 * q);
+        }
+        
+        // 生成并绘制棋盘
+        const positions = generateHexStarPositions();
+        info.innerHTML = `生成了 ${positions.length} 个棋盘位置`;
+        
+        // 完全重新设计 - 基于六角星的实际几何结构，确保每个区域10个有效位置
+        const regions = {
+            red: [      // 上方红色正三角形 - 只使用满足条件的坐标
+                [4, -5], [3, -5], [2, -5], [1, -5],       // r=-5行的有效坐标 (s=1,2,3,4)
+                [4, -6], [3, -6], [2, -6],                // r=-6行的有效坐标 (s=2,3,4)
+                [4, -7], [3, -7],                         // r=-7行的有效坐标 (s=3,4)
+                [4, -8]                                    // r=-8行的有效坐标 (s=4)
+            ],
+            blue: [     // 下方蓝色正三角形 - 严格满足几何条件 (r >= 5)
+                [-4, 5], [-3, 5], [-2, 5], [-1, 5],      // r=5行的有效坐标 (s=-1,-2,-3,-4)
+                [-4, 6], [-3, 6], [-2, 6],               // r=6行的有效坐标 (s=-2,-3,-4)
+                [-4, 7], [-3, 7],                        // r=7行的有效坐标 (s=-3,-4)
+                [-4, 8]                                   // r=8行的有效坐标 (s=-4)
+            ],
+            green: [    // 左上绿色正三角形 - 严格满足几何条件 (q <= -5)
+                [-5, 4], [-5, 3], [-5, 2], [-5, 1],      // q=-5行的有效坐标 (s=1,2,3,4)
+                [-6, 4], [-6, 3], [-6, 2],               // q=-6行的有效坐标 (s=2,3,4)
+                [-7, 4], [-7, 3],                        // q=-7行的有效坐标 (s=3,4)
+                [-8, 4]                                   // q=-8行的有效坐标 (s=4)
+            ],
+            yellow: [   // 右下黄色正三角形 - 严格满足几何条件 (q >= 5)
+                [5, -4], [5, -3], [5, -2], [5, -1],      // q=5行的有效坐标 (s=-1,-2,-3,-4)
+                [6, -4], [6, -3], [6, -2],               // q=6行的有效坐标 (s=-2,-3,-4)
+                [7, -4], [7, -3],                        // q=7行的有效坐标 (s=-3,-4)
+                [8, -4]                                   // q=8行的有效坐标 (s=-4)
+            ],
+            purple: [   // 右上紫色正三角形 - 真正满足s <= -5 (即q+r >= 5)的坐标
+                [4, 1], [3, 2], [2, 3], [1, 4],          // q+r=5,5,5,5：4个坐标
+                [4, 2], [3, 3], [2, 4],                  // q+r=6,6,6：3个坐标
+                [4, 3], [3, 4],                          // q+r=7,7：2个坐标
+                [4, 4]                                    // q+r=8：1个坐标
+            ],
+            orange: [   // 左下橙色正三角形 - 与purple对称，满足s >= 5 (即q+r <= -5)的坐标
+                [-4, -1], [-3, -2], [-2, -3], [-1, -4],  // q+r=-5,-5,-5,-5：4个坐标
+                [-4, -2], [-3, -3], [-2, -4],            // q+r=-6,-6,-6：3个坐标
+                [-4, -3], [-3, -4],                      // q+r=-7,-7：2个坐标
+                [-4, -4]                                  // q+r=-8：1个坐标
+            ]
+        };
+        
+        // 绘制所有位置
+        positions.forEach(([q, r]) => {
+            const x = getScreenX(q, r);
+            const y = getScreenY(q, r);
+            
+            // 检查是否是棋子位置
+            let pieceColor = null;
+            for (const [color, coords] of Object.entries(regions)) {
+                if (coords.some(([pq, pr]) => pq === q && pr === r)) {
+                    pieceColor = color;
+                    break;
+                }
+            }
+            
+            if (pieceColor) {
+                // 绘制棋子
+                const piece = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                piece.setAttribute('cx', x);
+                piece.setAttribute('cy', y);
+                piece.setAttribute('r', 6);
+                piece.setAttribute('fill', getColorForPiece(pieceColor));
+                piece.setAttribute('stroke', '#333');
+                piece.setAttribute('stroke-width', '1');
+                svg.appendChild(piece);
+            } else {
+                // 绘制空位
+                const point = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                point.setAttribute('cx', x);
+                point.setAttribute('cy', y);
+                point.setAttribute('r', 3);
+                point.setAttribute('fill', '#ccc');
+                point.setAttribute('stroke', '#999');
+                point.setAttribute('stroke-width', '1');
+                svg.appendChild(point);
+            }
+        });
+        
+        function getColorForPiece(color) {
+            const colors = {
+                red: '#ff4444',
+                blue: '#4444ff',
+                green: '#44ff44',
+                yellow: '#ffff44',
+                purple: '#ff44ff',
+                orange: '#ff8844'
+            };
+            return colors[color] || '#666';
+        }
+        
+        // 统计信息
+        let regionCounts = {};
+        for (const [color, coords] of Object.entries(regions)) {
+            regionCounts[color] = coords.length;
+        }
+        
+        details.innerHTML = `
+            <strong>各区域棋子数量：</strong><br>
+            ${Object.entries(regionCounts).map(([color, count]) => 
+                `${color}: ${count}个棋子`
+            ).join('<br>')}
+        `;
+    </script>
+</body>
+</html>

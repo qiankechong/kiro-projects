@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>寻找有效红色坐标</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .valid { color: green; }
+        .invalid { color: red; }
+    </style>
+</head>
+<body>
+    <h1>寻找上方三角形的10个有效坐标</h1>
+    <div id="results"></div>
+
+    <script>
+        function isInHexStar(q, r, s) {
+            // 中心六边形
+            if (Math.abs(q) <= 4 && Math.abs(r) <= 4 && Math.abs(s) <= 4) {
+                return true;
+            }
+            
+            // 6个三角形延伸
+            if (r <= -5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true; // 上方
+            if (r >= 5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true;  // 下方
+            if (q <= -5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true; // 左上
+            if (q >= 5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true;  // 右下
+            if (s <= -5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;  // 右上
+            if (s >= 5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;   // 左下
+            
+            return false;
+        }
+
+        // 寻找所有满足上方三角形条件的坐标
+        let validRedCoords = [];
+        
+        for (let q = -4; q <= 4; q++) {
+            for (let r = -8; r <= -5; r++) {
+                const s = -q - r;
+                if (isInHexStar(q, r, s)) {
+                    validRedCoords.push([q, r]);
+                }
+            }
+        }
+
+        let html = '<h2>找到的有效上方三角形坐标：</h2>';
+        html += `<p>总共找到 ${validRedCoords.length} 个有效坐标</p>`;
+        
+        validRedCoords.forEach(([q, r], index) => {
+            const s = -q - r;
+            html += `<p class="valid">${index + 1}. [${q}, ${r}] (s=${s})</p>`;
+        });
+
+        // 如果找到足够的坐标，选择10个组成三角形
+        if (validRedCoords.length >= 10) {
+            html += '<h3>推荐的10个红色坐标（三角形排列）：</h3>';
+            
+            // 按r值分组，形成三角形
+            const byR = {};
+            validRedCoords.forEach(([q, r]) => {
+                if (!byR[r]) byR[r] = [];
+                byR[r].push([q, r]);
+            });
+            
+            // 选择10个坐标形成1+2+3+4的三角形
+            let selected = [];
+            const rValues = Object.keys(byR).map(Number).sort((a, b) => a - b);
+            
+            // 尝试构建三角形：顶点1个，第二行2个，第三行3个，第四行4个
+            if (rValues.length >= 4) {
+                // 顶点 - 选择最上方的1个
+                const topR = rValues[0];
+                if (byR[topR].length >= 1) {
+                    selected.push(byR[topR][0]);
+                }
+                
+                // 第二行 - 选择2个
+                const secondR = rValues[1];
+                if (byR[secondR].length >= 2) {
+                    selected.push(...byR[secondR].slice(0, 2));
+                }
+                
+                // 第三行 - 选择3个
+                const thirdR = rValues[2];
+                if (byR[thirdR].length >= 3) {
+                    selected.push(...byR[thirdR].slice(0, 3));
+                }
+                
+                // 第四行 - 选择4个
+                const fourthR = rValues[3];
+                if (byR[fourthR].length >= 4) {
+                    selected.push(...byR[fourthR].slice(0, 4));
+                }
+            }
+            
+            html += '<p>建议的红色区域坐标：</p>';
+            html += '<pre>red: [<br>';
+            selected.forEach(([q, r], index) => {
+                const comma = index < selected.length - 1 ? ',' : '';
+                html += `    [${q}, ${r}]${comma}<br>`;
+            });
+            html += ']</pre>';
+        }
+
+        document.getElementById('results').innerHTML = html;
+    </script>
+</body>
+</html>

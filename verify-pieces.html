@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>棋子数量验证</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .info { margin: 10px 0; padding: 10px; background: #f0f0f0; border-radius: 5px; }
+        .error { background: #ffebee; color: #c62828; }
+        .success { background: #e8f5e8; color: #2e7d32; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>中国跳棋棋子数量验证</h1>
+        <div id="results"></div>
+    </div>
+
+    <script>
+        // 标准中国跳棋布局 - 棋子在六角星的6个尖角正三角形上，每个10个棋子
+        const regions = {
+            red: [      // 上方红色正三角形 - 只使用满足条件的坐标
+                [4, -5], [3, -5], [2, -5], [1, -5],       // r=-5行的有效坐标 (s=1,2,3,4)
+                [4, -6], [3, -6], [2, -6],                // r=-6行的有效坐标 (s=2,3,4)
+                [4, -7], [3, -7],                         // r=-7行的有效坐标 (s=3,4)
+                [4, -8]                                    // r=-8行的有效坐标 (s=4)
+            ],
+            blue: [     // 下方蓝色正三角形 - 严格满足几何条件 (r >= 5)
+                [-4, 5], [-3, 5], [-2, 5], [-1, 5],      // r=5行的有效坐标 (s=-1,-2,-3,-4)
+                [-4, 6], [-3, 6], [-2, 6],               // r=6行的有效坐标 (s=-2,-3,-4)
+                [-4, 7], [-3, 7],                        // r=7行的有效坐标 (s=-3,-4)
+                [-4, 8]                                   // r=8行的有效坐标 (s=-4)
+            ],
+            green: [    // 左上绿色正三角形 - 严格满足几何条件 (q <= -5)
+                [-5, 4], [-5, 3], [-5, 2], [-5, 1],      // q=-5行的有效坐标 (s=1,2,3,4)
+                [-6, 4], [-6, 3], [-6, 2],               // q=-6行的有效坐标 (s=2,3,4)
+                [-7, 4], [-7, 3],                        // q=-7行的有效坐标 (s=3,4)
+                [-8, 4]                                   // q=-8行的有效坐标 (s=4)
+            ],
+            yellow: [   // 右下黄色正三角形 - 严格满足几何条件 (q >= 5)
+                [5, -4], [5, -3], [5, -2], [5, -1],      // q=5行的有效坐标 (s=-1,-2,-3,-4)
+                [6, -4], [6, -3], [6, -2],               // q=6行的有效坐标 (s=-2,-3,-4)
+                [7, -4], [7, -3],                        // q=7行的有效坐标 (s=-3,-4)
+                [8, -4]                                   // q=8行的有效坐标 (s=-4)
+            ],
+            purple: [   // 右上紫色正三角形 - 真正满足s <= -5 (即q+r >= 5)的坐标
+                [4, 1], [3, 2], [2, 3], [1, 4],          // q+r=5,5,5,5：4个坐标
+                [4, 2], [3, 3], [2, 4],                  // q+r=6,6,6：3个坐标
+                [4, 3], [3, 4],                          // q+r=7,7：2个坐标
+                [4, 4]                                    // q+r=8：1个坐标
+            ],
+            orange: [   // 左下橙色正三角形 - 与purple对称，满足s >= 5 (即q+r <= -5)的坐标
+                [-4, -1], [-3, -2], [-2, -3], [-1, -4],  // q+r=-5,-5,-5,-5：4个坐标
+                [-4, -2], [-3, -3], [-2, -4],            // q+r=-6,-6,-6：3个坐标
+                [-4, -3], [-3, -4],                      // q+r=-7,-7：2个坐标
+                [-4, -4]                                  // q+r=-8：1个坐标
+            ]
+        };
+
+        // 检查六角星位置是否有效
+        function isInHexStar(q, r, s) {
+            if (Math.abs(q) <= 4 && Math.abs(r) <= 4 && Math.abs(s) <= 4) return true;
+            if (r <= -5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true;
+            if (r >= 5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true;
+            if (q <= -5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true;
+            if (q >= 5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true;
+            if (s <= -5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;
+            if (s >= 5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;
+            return false;
+        }
+
+        // 验证棋子
+        const results = document.getElementById('results');
+        let html = '<h2>验证结果：</h2>';
+
+        let allValid = true;
+        let totalPieces = 0;
+
+        for (const [color, positions] of Object.entries(regions)) {
+            const count = positions.length;
+            totalPieces += count;
+            
+            // 检查数量
+            const countValid = count === 10;
+            if (!countValid) allValid = false;
+            
+            // 检查位置是否在六角星内
+            let validPositions = 0;
+            for (const [q, r] of positions) {
+                const s = -q - r;
+                if (isInHexStar(q, r, s)) {
+                    validPositions++;
+                }
+            }
+            
+            const positionsValid = validPositions === count;
+            if (!positionsValid) allValid = false;
+            
+            const className = (countValid && positionsValid) ? 'success' : 'error';
+            html += `<div class="info ${className}">
+                <strong>${color}方：</strong> ${count}个棋子 
+                ${countValid ? '✓' : '✗ (应该是10个)'} 
+                | 有效位置：${validPositions}/${count} 
+                ${positionsValid ? '✓' : '✗'}
+            </div>`;
+        }
+
+        html += `<div class="info ${allValid ? 'success' : 'error'}">
+            <strong>总计：</strong> ${totalPieces}个棋子 (应该是60个)
+            ${totalPieces === 60 ? '✓' : '✗'}
+        </div>`;
+
+        if (allValid) {
+            html += '<div class="info success"><strong>✓ 所有验证通过！每个颜色都有10个棋子在正确位置。</strong></div>';
+        } else {
+            html += '<div class="info error"><strong>✗ 验证失败！需要修正棋子数量或位置。</strong></div>';
+        }
+
+        results.innerHTML = html;
+    </script>
+</body>
+</html>

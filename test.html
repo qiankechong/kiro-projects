@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测试中国跳棋</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        #game-board {
+            border: 2px solid #333;
+            background: #f8f8f8;
+            display: block;
+            margin: 20px auto;
+        }
+        .piece {
+            cursor: pointer;
+            stroke-width: 2;
+        }
+        .piece.red { fill: #f44336; stroke: #d32f2f; }
+        .piece.blue { fill: #2196f3; stroke: #1976d2; }
+        .board-point { fill: #666; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>中国跳棋测试</h1>
+        <svg id="game-board" width="600" height="400"></svg>
+        <div id="debug"></div>
+    </div>
+
+    <script>
+        console.log('开始初始化游戏...');
+        
+        class SimpleChineseCheckers {
+            constructor() {
+                this.gameBoard = document.getElementById('game-board');
+                this.debugDiv = document.getElementById('debug');
+                this.board = this.createSimpleBoard();
+                this.drawBoard();
+            }
+            
+            createSimpleBoard() {
+                const board = {};
+                
+                // 简单的测试布局
+                const positions = [
+                    // 上三角
+                    [6, 0],
+                    [5, 1], [6, 1], [7, 1],
+                    [4, 2], [5, 2], [6, 2], [7, 2], [8, 2],
+                    
+                    // 中间一行
+                    [0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [8, 4], [9, 4], [10, 4], [11, 4], [12, 4],
+                    
+                    // 下三角
+                    [4, 6], [5, 6], [6, 6], [7, 6], [8, 6],
+                    [5, 7], [6, 7], [7, 7],
+                    [6, 8]
+                ];
+                
+                // 初始化所有位置为空
+                positions.forEach(([x, y]) => {
+                    board[`${x},${y}`] = null;
+                });
+                
+                // 放置一些测试棋子
+                board['6,0'] = 'red';
+                board['5,1'] = 'red';
+                board['7,1'] = 'red';
+                
+                board['6,8'] = 'blue';
+                board['5,7'] = 'blue';
+                board['7,7'] = 'blue';
+                
+                return board;
+            }
+            
+            getScreenX(x, y) {
+                return 50 + x * 30 + (6 - y) * 15;
+            }
+            
+            getScreenY(x, y) {
+                return 50 + y * 40;
+            }
+            
+            drawBoard() {
+                console.log('绘制棋盘...');
+                this.gameBoard.innerHTML = '';
+                
+                let pointCount = 0;
+                let pieceCount = 0;
+                
+                Object.keys(this.board).forEach(key => {
+                    const [x, y] = key.split(',').map(Number);
+                    const piece = this.board[key];
+                    
+                    // 绘制点位
+                    const point = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    point.setAttribute('cx', this.getScreenX(x, y));
+                    point.setAttribute('cy', this.getScreenY(x, y));
+                    point.setAttribute('r', 3);
+                    point.setAttribute('class', 'board-point');
+                    this.gameBoard.appendChild(point);
+                    pointCount++;
+                    
+                    // 绘制棋子
+                    if (piece) {
+                        const pieceElement = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                        pieceElement.setAttribute('cx', this.getScreenX(x, y));
+                        pieceElement.setAttribute('cy', this.getScreenY(x, y));
+                        pieceElement.setAttribute('r', 12);
+                        pieceElement.setAttribute('class', `piece ${piece}`);
+                        this.gameBoard.appendChild(pieceElement);
+                        pieceCount++;
+                    }
+                });
+                
+                this.debugDiv.innerHTML = `绘制了 ${pointCount} 个点位，${pieceCount} 个棋子`;
+                console.log(`绘制了 ${pointCount} 个点位，${pieceCount} 个棋子`);
+            }
+        }
+        
+        // 初始化游戏
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM加载完成，创建游戏...');
+            new SimpleChineseCheckers();
+        });
+    </script>
+</body>
+</html>

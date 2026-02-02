@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>棋子颜色测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        #test-board {
+            border: 2px solid #333;
+            background: #f8f8f8;
+            display: block;
+            margin: 20px auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>棋子颜色测试</h1>
+        <svg id="test-board" width="400" height="200"></svg>
+        <div id="info"></div>
+    </div>
+
+    <script>
+        const svg = document.getElementById('test-board');
+        const info = document.getElementById('info');
+        
+        // 创建渐变定义
+        const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        
+        const gradients = [
+            { id: 'redGradient', color1: '#FF6B6B', color2: '#DC143C', name: '红色' },
+            { id: 'blueGradient', color1: '#4169E1', color2: '#0000CD', name: '蓝色' },
+            { id: 'greenGradient', color1: '#32CD32', color2: '#228B22', name: '绿色' },
+            { id: 'yellowGradient', color1: '#FFD700', color2: '#FFA500', name: '黄色' },
+            { id: 'purpleGradient', color1: '#DA70D6', color2: '#9932CC', name: '紫色' },
+            { id: 'orangeGradient', color1: '#FF8C00', color2: '#FF4500', name: '橙色' }
+        ];
+        
+        gradients.forEach(grad => {
+            const gradient = document.createElementNS('http://www.w3.org/2000/svg', 'radialGradient');
+            gradient.setAttribute('id', grad.id);
+            gradient.setAttribute('cx', '30%');
+            gradient.setAttribute('cy', '30%');
+            
+            const stop1 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop1.setAttribute('offset', '0%');
+            stop1.setAttribute('stop-color', grad.color1);
+            
+            const stop2 = document.createElementNS('http://www.w3.org/2000/svg', 'stop');
+            stop2.setAttribute('offset', '100%');
+            stop2.setAttribute('stop-color', grad.color2);
+            
+            gradient.appendChild(stop1);
+            gradient.appendChild(stop2);
+            defs.appendChild(gradient);
+        });
+        
+        svg.appendChild(defs);
+        
+        // 绘制测试棋子
+        gradients.forEach((grad, index) => {
+            const x = 50 + index * 60;
+            const y = 100;
+            
+            // 阴影
+            const shadow = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            shadow.setAttribute('cx', x + 1);
+            shadow.setAttribute('cy', y + 1);
+            shadow.setAttribute('r', 15);
+            shadow.setAttribute('fill', 'rgba(0, 0, 0, 0.3)');
+            svg.appendChild(shadow);
+            
+            // 棋子
+            const piece = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            piece.setAttribute('cx', x);
+            piece.setAttribute('cy', y);
+            piece.setAttribute('r', 15);
+            piece.setAttribute('fill', `url(#${grad.id})`);
+            piece.setAttribute('stroke', '#333');
+            piece.setAttribute('stroke-width', '2');
+            svg.appendChild(piece);
+            
+            // 高光
+            const highlight = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            highlight.setAttribute('cx', x - 3);
+            highlight.setAttribute('cy', y - 3);
+            highlight.setAttribute('r', 4);
+            highlight.setAttribute('fill', 'rgba(255, 255, 255, 0.6)');
+            svg.appendChild(highlight);
+            
+            // 标签
+            const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            text.setAttribute('x', x);
+            text.setAttribute('y', y + 35);
+            text.setAttribute('text-anchor', 'middle');
+            text.setAttribute('font-size', '12');
+            text.textContent = grad.name;
+            svg.appendChild(text);
+        });
+        
+        info.innerHTML = '如果你能看到6个不同颜色的渐变棋子，说明颜色系统工作正常。';
+    </script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>寻找紫色区域正确坐标</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .valid { color: green; }
+        .invalid { color: red; }
+    </style>
+</head>
+<body>
+    <h1>寻找右上角三角形的正确坐标</h1>
+    <div id="results"></div>
+
+    <script>
+        function isInHexStar(q, r, s) {
+            // 中心六边形
+            if (Math.abs(q) <= 4 && Math.abs(r) <= 4 && Math.abs(s) <= 4) {
+                return true;
+            }
+            
+            // 6个三角形延伸
+            if (r <= -5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true; // 上方
+            if (r >= 5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true;  // 下方
+            if (q <= -5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true; // 左上
+            if (q >= 5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true;  // 右下
+            if (s <= -5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;  // 右上
+            if (s >= 5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;   // 左下
+            
+            return false;
+        }
+
+        // 寻找所有满足右上角三角形条件的坐标 (s <= -5)
+        let validPurpleCoords = [];
+        
+        for (let q = -4; q <= 4; q++) {
+            for (let r = -4; r <= 4; r++) {
+                const s = -q - r;
+                if (s <= -5 && isInHexStar(q, r, s)) {
+                    validPurpleCoords.push([q, r, s]);
+                }
+            }
+        }
+
+        let html = '<h2>右上角三角形 (s <= -5) 的所有有效坐标：</h2>';
+        html += `<p>总共找到 ${validPurpleCoords.length} 个有效坐标</p>`;
+        
+        validPurpleCoords.forEach(([q, r, s], index) => {
+            html += `<p class="valid">${index + 1}. [${q}, ${r}] (s=${s})</p>`;
+        });
+
+        // 按s值分组
+        const byS = {};
+        validPurpleCoords.forEach(([q, r, s]) => {
+            if (!byS[s]) byS[s] = [];
+            byS[s].push([q, r]);
+        });
+
+        html += '<h3>按s值分组：</h3>';
+        Object.keys(byS).sort((a, b) => Number(a) - Number(b)).forEach(s => {
+            html += `<p><strong>s=${s}:</strong> ${byS[s].map(([q, r]) => `[${q},${r}]`).join(', ')}</p>`;
+        });
+
+        // 选择10个坐标形成三角形
+        if (validPurpleCoords.length >= 10) {
+            html += '<h3>推荐的10个紫色坐标（三角形排列）：</h3>';
+            
+            // 选择s=-5到s=-8的坐标，形成4+3+2+1的三角形
+            let selected = [];
+            
+            // s=-5: 选择4个
+            if (byS[-5] && byS[-5].length >= 4) {
+                selected.push(...byS[-5].slice(0, 4));
+            }
+            
+            // s=-6: 选择3个
+            if (byS[-6] && byS[-6].length >= 3) {
+                selected.push(...byS[-6].slice(0, 3));
+            }
+            
+            // s=-7: 选择2个
+            if (byS[-7] && byS[-7].length >= 2) {
+                selected.push(...byS[-7].slice(0, 2));
+            }
+            
+            // s=-8: 选择1个
+            if (byS[-8] && byS[-8].length >= 1) {
+                selected.push(...byS[-8].slice(0, 1));
+            }
+            
+            html += '<p>建议的紫色区域坐标：</p>';
+            html += '<pre>purple: [<br>';
+            selected.forEach(([q, r], index) => {
+                const comma = index < selected.length - 1 ? ',' : '';
+                html += `    [${q}, ${r}]${comma}<br>`;
+            });
+            html += ']</pre>';
+        }
+
+        document.getElementById('results').innerHTML = html;
+    </script>
+</body>
+</html>

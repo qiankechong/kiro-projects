@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>红色坐标验证</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .valid { color: green; }
+        .invalid { color: red; }
+    </style>
+</head>
+<body>
+    <h1>红色区域坐标验证</h1>
+    <div id="results"></div>
+
+    <script>
+        // 与star-test.html相同的验证函数
+        function isInHexStar(q, r, s) {
+            // 中心六边形
+            if (Math.abs(q) <= 4 && Math.abs(r) <= 4 && Math.abs(s) <= 4) {
+                return true;
+            }
+            
+            // 6个三角形延伸
+            if (r <= -5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true; // 上方
+            if (r >= 5 && Math.abs(q) <= 4 && s >= -4 && s <= 4) return true;  // 下方
+            if (q <= -5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true; // 左上
+            if (q >= 5 && Math.abs(r) <= 4 && s >= -4 && s <= 4) return true;  // 右下
+            if (s <= -5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;  // 右上
+            if (s >= 5 && Math.abs(q) <= 4 && Math.abs(r) <= 4) return true;   // 左下
+            
+            return false;
+        }
+
+        // 修正后的红色区域坐标 - 严格满足几何条件
+        const redCoords = [
+            [4, -5], [3, -5], [2, -5], [1, -5],       // r=-5行的有效坐标 (s=1,2,3,4)
+            [4, -6], [3, -6], [2, -6],                // r=-6行的有效坐标 (s=2,3,4)
+            [4, -7], [3, -7],                         // r=-7行的有效坐标 (s=3,4)
+            [4, -8]                                    // r=-8行的有效坐标 (s=4)
+        ];
+
+        let html = '<h2>红色坐标验证结果：</h2>';
+        let validCount = 0;
+
+        redCoords.forEach(([q, r], index) => {
+            const s = -q - r;
+            const isValid = isInHexStar(q, r, s);
+            if (isValid) validCount++;
+            
+            const className = isValid ? 'valid' : 'invalid';
+            const status = isValid ? '✓ 有效' : '✗ 无效';
+            
+            html += `<p class="${className}">${index + 1}. (q=${q}, r=${r}, s=${s}) - ${status}</p>`;
+            
+            // 详细检查条件
+            if (!isValid) {
+                html += `<p style="margin-left: 20px; font-size: 12px;">`;
+                html += `中心六边形: ${Math.abs(q) <= 4 && Math.abs(r) <= 4 && Math.abs(s) <= 4}<br>`;
+                html += `上方三角形: r=${r} <= -5? ${r <= -5}, |q|=${Math.abs(q)} <= 4? ${Math.abs(q) <= 4}, s=${s} in [-4,4]? ${s >= -4 && s <= 4}<br>`;
+                html += `</p>`;
+            }
+        });
+
+        html += `<h3>总计：${validCount}/${redCoords.length} 个有效坐标</h3>`;
+        
+        if (validCount < 10) {
+            html += '<h3 style="color: red;">问题：红色区域坐标不足10个有效位置！</h3>';
+        }
+
+        document.getElementById('results').innerHTML = html;
+    </script>
+</body>
+</html>
